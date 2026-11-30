@@ -15,6 +15,16 @@ docker compose up --build
 - API + Swagger: http://localhost:8080/swagger
 - SQL Server: localhost,1433 (user `sa`)
 
+## Screenshots
+
+| Standings | Matches |
+|---|---|
+| ![Standings](docs/screenshots/standings.png) | ![Matches](docs/screenshots/matches.png) |
+
+**Match detail with scorers**
+
+![Match detail](docs/screenshots/match-detail.png)
+
 ## Docs and tools
 
 - **Architecture diagram**: [docs/architecture.md](docs/architecture.md) (layers, CQRS, Unit of Work, idempotency, events, logs, trace flow, Docker)
