@@ -29,7 +29,7 @@ flowchart LR
             subgraph INF["Infrastructure"]
                 REPO[EF Core repositories]
                 UOW[Unit of Work<br/>transaction + commit<br/>persist & publish events]
-                DAP[Dapper query handlers<br/>SQL paging OFFSET/FETCH]
+                DAP[Dapper query handlers<br/>stored procedures usp_*<br/>paging OFFSET/FETCH]
                 IDS[Idempotency store]
                 SEED[Seed on startup]
             end
@@ -85,9 +85,10 @@ sequenceDiagram
 
 ## Read side (query)
 
-`GET` endpoints call `IQueryHandler<TQuery, TResult>` implementations in Infrastructure that use **only Dapper**.
-Filters, sorting (whitelisted columns) and paging (`OFFSET … FETCH`) run in SQL; a second statement returns the total count.
-The standings query aggregates one row per team in SQL, and the domain `StandingsCalculator` applies points and ordering.
+`GET` endpoints call `IQueryHandler<TQuery, TResult>` implementations in Infrastructure that use **only Dapper calling stored procedures** (`usp_*`).
+Filters, sorting (whitelisted keys, `CASE` in `ORDER BY`) and paging (`OFFSET … FETCH`) run inside the procedures; each paged procedure returns the total count as a first result set.
+The standings procedure aggregates one row per team, and the domain `StandingsCalculator` applies points and ordering.
+The `.sql` files are embedded resources deployed on startup with `CREATE OR ALTER PROCEDURE`.
 
 ## Traceability
 

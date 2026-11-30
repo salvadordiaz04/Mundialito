@@ -42,7 +42,7 @@ docker compose up --build
 
 ### Key decisions
 
-- **CQRS**: commands use EF Core repositories and always finish with `IUnitOfWork.CommitAsync()`. Queries are implemented **only with Dapper** and page in SQL (`OFFSET … FETCH`), so nothing is loaded into memory to be paged.
+- **CQRS**: commands use EF Core repositories and always finish with `IUnitOfWork.CommitAsync()`. Queries are implemented **only with Dapper calling stored procedures** (`Persistence/StoredProcedures/*.sql`). The procedures page in SQL (`OFFSET … FETCH`), so nothing is loaded into memory to be paged, and sort with whitelisted keys (`CASE` in `ORDER BY`, no dynamic SQL). They are embedded in the Infrastructure assembly and deployed on startup with `CREATE OR ALTER`.
 - **Unit of Work**: the only place that calls `SaveChanges`. It opens a transaction, stores the domain events raised by the aggregates in the `DomainEvents` table (same transaction), commits, and only then publishes the events.
 - **Result pattern**: business failures are values (`Result`, `Result<T>`, `Error` with code, message and type). The API maps them to `400 / 404 / 409`; exceptions are reserved for truly unexpected failures (`500`).
 - **Idempotent POST**: every POST requires an `Idempotency-Key` header. The first successful response is stored; repeating the same request returns the same response (header `Idempotent-Replayed: true`) without creating duplicates; reusing the key with a different body returns `409`.

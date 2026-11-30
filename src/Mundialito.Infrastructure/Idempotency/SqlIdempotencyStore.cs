@@ -1,5 +1,5 @@
+using System.Data;
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Mundialito.Application.Abstractions.Idempotency;
 using Mundialito.Infrastructure.Persistence;
 
@@ -9,33 +9,21 @@ internal sealed class SqlIdempotencyStore(ISqlConnectionFactory connections) : I
 {
     public async Task<IdempotencyRecord?> GetAsync(string key, CancellationToken cancellationToken)
     {
-        const string sql = """
-            SELECT [Key], RequestPath, RequestHash, StatusCode, ResponseBody, Location, CreatedAtUtc
-            FROM IdempotencyRecords
-            WHERE [Key] = @Key
-            """;
-
         await using var connection = await connections.OpenConnectionAsync(cancellationToken);
-        return await connection.QuerySingleOrDefaultAsync<IdempotencyRecord>(
-            new CommandDefinition(sql, new { Key = key }, cancellationToken: cancellationToken));
+        return await connection.QuerySingleOrDefaultAsync<IdempotencyRecord>(new CommandDefinition(
+            StoredProcedures.IdempotencyGet,
+            new { Key = key },
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken));
     }
 
     public async Task<bool> TrySaveAsync(IdempotencyRecord record, CancellationToken cancellationToken)
     {
-        const string sql = """
-            INSERT INTO IdempotencyRecords ([Key], RequestPath, RequestHash, StatusCode, ResponseBody, Location, CreatedAtUtc)
-            VALUES (@Key, @RequestPath, @RequestHash, @StatusCode, @ResponseBody, @Location, @CreatedAtUtc)
-            """;
-
         await using var connection = await connections.OpenConnectionAsync(cancellationToken);
-        try
-        {
-            await connection.ExecuteAsync(new CommandDefinition(sql, record, cancellationToken: cancellationToken));
-            return true;
-        }
-        catch (SqlException ex) when (ex.Number is 2601 or 2627)
-        {
-            return false;
-        }
+        return await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
+            StoredProcedures.IdempotencyInsert,
+            record,
+            commandType: CommandType.StoredProcedure,
+            cancellationToken: cancellationToken));
     }
 }

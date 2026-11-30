@@ -3,21 +3,24 @@ using Mundialito.Domain.Common;
 
 namespace Mundialito.Infrastructure.Queries;
 
+/// <summary>Validated sort: a whitelisted key (lowercase, as the stored procedures expect) and a direction.</summary>
+internal sealed record SortSpec(string Key, bool Descending);
+
 /// <summary>
-/// Maps the public sortBy value to a whitelisted SQL expression, so user input never reaches the SQL text.
+/// Validates the public sortBy value against a whitelist before it reaches a stored procedure.
+/// The procedures only sort by known keys (CASE in ORDER BY), so user input never becomes SQL text.
 /// </summary>
 internal static class SortResolver
 {
-    public static Result<string> Resolve(PageRequest page, IReadOnlyDictionary<string, string> allowed, string defaultKey, string tieBreaker)
+    public static Result<SortSpec> Resolve(PageRequest page, IReadOnlyCollection<string> allowed, string defaultKey, bool defaultDescending = false)
     {
-        var key = page.SortBy ?? defaultKey;
-        if (!allowed.TryGetValue(key, out var column))
-            return Result.Failure<string>(CommonErrors.InvalidSortField(key, allowed.Keys));
+        if (page.SortBy is null)
+            return new SortSpec(defaultKey.ToLowerInvariant(), defaultDescending);
 
-        var direction = page.SortDirection == SortDirection.Desc ? "DESC" : "ASC";
-        return Result.Success($"{column} {direction}, {tieBreaker}");
+        var key = allowed.FirstOrDefault(a => string.Equals(a, page.SortBy, StringComparison.OrdinalIgnoreCase));
+        if (key is null)
+            return CommonErrors.InvalidSortField(page.SortBy, allowed);
+
+        return new SortSpec(key.ToLowerInvariant(), page.SortDirection == SortDirection.Desc);
     }
-
-    public static Dictionary<string, string> Map(params (string Key, string Column)[] entries) =>
-        entries.ToDictionary(e => e.Key, e => e.Column, StringComparer.OrdinalIgnoreCase);
 }

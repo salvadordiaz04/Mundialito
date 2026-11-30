@@ -38,6 +38,9 @@ public static class DatabaseInitializer
             }
         }
 
+        // Read side: create or update the stored procedures on every startup.
+        await StoredProcedureDeployer.DeployAsync(db, logger, cancellationToken);
+
         if (await db.Teams.AnyAsync(cancellationToken))
         {
             logger.LogInformation("Database already contains data; seed skipped");

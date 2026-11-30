@@ -12,6 +12,10 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Stored procedures are embedded and deployed on startup (CREATE OR ALTER). -->
+    <EmbeddedResource Include="Persistence\StoredProcedures\*.sql" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Mundialito.UnitTests" />
   </ItemGroup>
 </Project>
