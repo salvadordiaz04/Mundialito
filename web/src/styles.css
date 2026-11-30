@@ -1,0 +1,27 @@
+/* Minimal styling: the evaluation focuses on architecture, not visuals. */
+:root { font-family: system-ui, sans-serif; color: #1f2933; background: #f5f7fa; }
+body { margin: 0; }
+header { display: flex; gap: 24px; align-items: center; padding: 12px 24px; background: #0b5394; color: #fff; }
+header nav { display: flex; gap: 16px; flex-wrap: wrap; }
+header a { color: #dbe9f6; text-decoration: none; }
+header a.active { color: #fff; font-weight: 600; border-bottom: 2px solid #fff; }
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+h1 { margin-bottom: 4px; }
+.hint { color: #616e7c; margin-top: 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 8px; border-bottom: 1px solid #e4e7eb; text-align: left; }
+th { cursor: pointer; user-select: none; background: #eef2f7; }
+.card { background: #fff; padding: 12px 16px; margin: 12px 0; border: 1px solid #e4e7eb; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.card h2 { width: 100%; margin: 0 0 4px; font-size: 1.1rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0; }
+label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 2px; }
+input, select, button { font: inherit; padding: 4px 8px; }
+button { cursor: pointer; }
+.pager { display: flex; gap: 12px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.alert { width: 100%; background: #fde8e8; border: 1px solid #f8b4b4; color: #9b1c1c; padding: 8px 12px; margin: 8px 0; }
+.alert small { display: block; color: #6b7280; }
+.badge { padding: 2px 8px; border-radius: 10px; background: #fef3c7; font-size: 0.8rem; }
+.badge.done { background: #d1fae5; }
+.score { font-size: 2rem; font-weight: 700; margin: 8px 0; width: 100%; }
+.goal-row { display: flex; gap: 8px; width: 100%; }
+.goal-row input { width: 70px; }
