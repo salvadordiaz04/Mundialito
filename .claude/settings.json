@@ -1,0 +1,17 @@
+﻿{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pfx)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.key)",
+      "Read(./**/secrets.json)",
+      "Read(./**/appsettings.Production.json)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./**/*.pfx)",
+      "Edit(./**/appsettings.Production.json)"
+    ]
+  }
+}

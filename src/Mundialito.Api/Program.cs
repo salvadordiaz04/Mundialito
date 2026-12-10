@@ -70,6 +70,7 @@ try
     app.MapTeamEndpoints();
     app.MapPlayerEndpoints();
     app.MapMatchEndpoints();
+    app.MapClaimEndpoints();
     app.MapStandingsEndpoints();
 
     await DatabaseInitializer.InitializeAsync(app.Services);
